@@ -21,6 +21,9 @@ CREATE DATABASE IF NOT EXISTS novacare_hms
 CREATE USER IF NOT EXISTS 'novacare'@'localhost'
     IDENTIFIED BY 'Novacare@Local1';
 
+-- If the user already existed, make sure the password is the expected one
+ALTER USER 'novacare'@'localhost' IDENTIFIED BY 'Novacare@Local1';
+
 -- 3. Least privilege: full access to novacare_hms only, nothing else
 GRANT ALL PRIVILEGES ON novacare_hms.* TO 'novacare'@'localhost';
 

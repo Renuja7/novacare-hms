@@ -68,7 +68,7 @@ novacare-hms/
 - [x] 0.5 `database/create-database.sql`, `.env.example` files, `application-dev.yml` reading env variables; backend + frontend start successfully
 
 ### Phase 1: Core backend
-- [ ] 1.1 Entities + Flyway `V1__init.sql` (all tables, unique index `uq_doctor_slot`, indexes)
+- [x] 1.1 Entities + Flyway `V1__init.sql` (all tables, unique index `uq_doctor_slot`, indexes)
 - [ ] 1.2 Global exception handler + `ApiError`
 - [ ] 1.3 JWT auth (register/login/me) + SecurityConfig with role rules
 - [ ] 1.4 Departments CRUD + public endpoints
