@@ -1,138 +1,256 @@
-import { ArrowRight, CalendarCheck, Clock, HeartPulse, Hospital, Search, ShieldCheck, Smile, Star, UserRoundCheck } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock, Headset, Heart, Lock, Play, ShieldCheck, Star, Stethoscope, CalendarCheck2 } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { buttonClasses } from '../../../components/buttonClasses'
+import { ARROW_CLASSES, buttonClasses } from '../../../components/buttonClasses'
+import HandNote from '../../../components/HandNote'
+import Modal from '../../../components/Modal'
 import Reveal from '../../../components/Reveal'
+import SmartImage from '../../../components/SmartImage'
 import { cn } from '../../../utils/cn'
-import { formatTime12h } from '../../../utils/date'
-import { CONTAINER } from './layout'
+import { formatShortDate, formatTime12h } from '../../../utils/date'
+import { initialsOf } from '../../../utils/format'
+import { CONTAINER, ICON_CIRCLE } from './layout'
 
-const GLASS_CARD =
-  'flex items-center gap-3 rounded-2xl border border-white/70 bg-white/70 px-4 py-3 shadow-lg shadow-brand-900/10 backdrop-blur-md'
+const TRUST_ITEMS = [
+  { icon: ShieldCheck, label: 'Trusted professionals' },
+  { icon: Headset, label: '24/7 support' },
+  { icon: Lock, label: 'Secure & private' },
+  { icon: CalendarCheck2, label: 'Easy scheduling' },
+]
 
-function TrustStat({ icon: Icon, value, label }) {
+// Sample avatars for the "happy patients" row (initials only, no real people)
+const PATIENT_AVATARS = ['AF', 'RJ', 'MW']
+// Decorative bar chart heights (percent)
+const BARS = [38, 52, 46, 64, 72, 88]
+
+const GLASS = 'rounded-2xl border border-white/80 bg-white/80 shadow-soft backdrop-blur-md'
+
+/** "Your next appointment" card, filled from the demo/real API (first free slot). */
+function NextAppointmentCard({ next, className }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-sm ring-1 ring-line/70">
-        <Icon className="size-5" aria-hidden="true" />
+    <div className={cn(GLASS, 'w-64 p-4', className)}>
+      <p className="text-sm font-semibold text-muted">Your next appointment</p>
+      {next ? (
+        <>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="flex size-11 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-900">
+              {initialsOf(next.doctor.fullName)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-bold text-ink">{next.doctor.fullName}</p>
+              <p className="truncate text-sm text-muted">{next.doctor.specialization}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-900">
+            <span className="flex items-center gap-1.5">
+              <CalendarDays className="size-4" aria-hidden="true" />
+              {formatShortDate(next.date)}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Clock className="size-4" aria-hidden="true" />
+              {formatTime12h(next.time)}
+            </span>
+          </div>
+          <Link
+            to={`/patient/book?doctorId=${next.doctor.id}&date=${next.date}`}
+            className={buttonClasses({ size: 'sm', fullWidth: true, className: 'mt-3 min-h-11' })}
+          >
+            Confirm appointment
+          </Link>
+        </>
+      ) : (
+        <div className="mt-3 space-y-2" aria-hidden="true">
+          <div className="h-11 animate-pulse rounded-xl bg-brand-100" />
+          <div className="h-9 animate-pulse rounded-xl bg-brand-50" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function StatsCard({ className }) {
+  return (
+    <div className={cn('rounded-2xl border border-brand-200 bg-brand-100 p-4 shadow-soft', className)}>
+      <p className="text-2xl font-extrabold text-brand-900">20k+</p>
+      <p className="text-sm font-medium text-brand-900">patients trust NovaCare</p>
+      <div className="mt-3 flex h-14 items-end gap-1.5" aria-hidden="true">
+        {BARS.map((height, index) => (
+          <span
+            key={height}
+            style={{ height: `${height}%` }}
+            className={cn('flex-1 rounded-t-md', index === BARS.length - 1 ? 'bg-brand-700' : 'bg-brand-200')}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ReviewCard({ className }) {
+  return (
+    <figure className={cn(GLASS, 'w-60 p-4', className)}>
+      <div className="flex gap-0.5" role="img" aria-label="5 out of 5 stars">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Star key={star} className="size-4 fill-current text-brand-500" aria-hidden="true" />
+        ))}
+      </div>
+      <blockquote className="mt-2 text-sm text-ink">“Booked in two minutes and confirmed the same day.”</blockquote>
+      <figcaption className="mt-2 text-sm font-semibold text-muted">Ayesha F. · sample review</figcaption>
+    </figure>
+  )
+}
+
+function CompassionCard({ className }) {
+  return (
+    <div className={cn(GLASS, 'flex w-64 items-center gap-3 p-4', className)}>
+      <span className={cn(ICON_CIRCLE, 'size-11')}>
+        <Heart className="size-5" aria-hidden="true" />
       </span>
-      <div>
-        <dd className="text-xl font-extrabold leading-tight text-ink sm:text-2xl">{value}</dd>
-        <dt className="text-sm text-muted">{label}</dt>
-      </div>
-    </div>
-  )
-}
-
-/** Soft green image area with an icon composition and two floating glass cards. */
-function HeroVisual({ nextSlot }) {
-  const nextLabel = nextSlot ? `Today ${formatTime12h(nextSlot)}` : 'Within minutes'
-
-  return (
-    <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-      {/* Blurred blobs behind the image */}
-      <div className="absolute -left-10 top-10 size-56 rounded-full bg-brand-200/60 blur-3xl" aria-hidden="true" />
-      <div className="absolute -right-6 bottom-0 size-64 rounded-full bg-brand-100 blur-3xl" aria-hidden="true" />
-
-      <div
-        className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] border border-white bg-brand-100 shadow-xl shadow-brand-900/10 sm:aspect-[5/5] lg:aspect-[4/5]"
-        role="img"
-        aria-label="Illustration of a friendly NovaCare doctor"
+      <p className="flex-1 text-sm font-semibold text-ink">Compassionate care every step of the way</p>
+      <Link
+        to="/doctors"
+        aria-label="Meet our doctors"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-900 text-white hover:bg-brand-800"
       >
-        {/* Decorative rings and shapes */}
-        <div className="absolute inset-0 bg-dot-grid opacity-60" aria-hidden="true" />
-        <div className="absolute left-1/2 top-1/2 size-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70" aria-hidden="true" />
-        <div className="absolute left-1/2 top-1/2 size-[56%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/50" aria-hidden="true" />
-        <div className="absolute left-1/2 top-1/2 flex size-[36%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-lg shadow-brand-900/10" aria-hidden="true">
-          <HeartPulse className="size-1/2 text-brand-600" strokeWidth={1.5} />
-        </div>
-        <span className="absolute right-[12%] top-[16%] flex size-12 items-center justify-center rounded-2xl bg-white/80 text-brand-700 shadow-sm backdrop-blur" aria-hidden="true">
-          <ShieldCheck className="size-6" />
-        </span>
-        <span className="absolute bottom-[22%] left-[10%] flex size-12 items-center justify-center rounded-2xl bg-white/80 text-brand-700 shadow-sm backdrop-blur" aria-hidden="true">
-          <CalendarCheck className="size-6" />
-        </span>
-      </div>
-
-      {/* Floating glass cards */}
-      <div className={cn(GLASS_CARD, 'absolute left-3 top-6 motion-safe:animate-float sm:-left-6 sm:top-10')} aria-hidden="true">
-        <span className="flex size-10 items-center justify-center rounded-full bg-brand-600 text-white">
-          <Clock className="size-5" />
-        </span>
-        <div>
-          <p className="text-sm text-muted">Next available</p>
-          <p className="font-bold text-ink">{nextLabel}</p>
-        </div>
-      </div>
-      <div className={cn(GLASS_CARD, 'absolute bottom-6 right-3 motion-safe:animate-float-slow sm:-right-6 sm:bottom-12')} aria-hidden="true">
-        <span className="flex size-10 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-          <Star className="size-5 fill-current" />
-        </span>
-        <div>
-          <p className="font-bold text-ink">4.9 rating</p>
-          <p className="text-sm text-muted">from patients</p>
-        </div>
-      </div>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
     </div>
   )
 }
 
-export default function Hero({ doctorCount, departmentCount, nextSlot }) {
+function VideoDialog({ open, onClose }) {
+  const [failed, setFailed] = useState(false)
+  return (
+    <Modal open={open} onClose={onClose} title="Our story">
+      {failed ? (
+        <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-2xl bg-brand-100 text-center text-brand-900">
+          <Play className="size-10" aria-hidden="true" />
+          <p className="px-6">Our story video is coming soon.</p>
+        </div>
+      ) : (
+        <video
+          className="aspect-video w-full rounded-2xl bg-brand-100"
+          src={`${import.meta.env.BASE_URL}videos/novacare-story.mp4`}
+          controls
+          preload="none"
+          onError={() => setFailed(true)}
+        >
+          <track kind="captions" />
+        </video>
+      )}
+    </Modal>
+  )
+}
+
+export default function Hero({ nextAppointment }) {
+  const [videoOpen, setVideoOpen] = useState(false)
+
   return (
     <section id="home" aria-labelledby="hero-title" className="relative isolate scroll-mt-24 overflow-hidden">
-      {/* Background: faint dot grid + soft glows */}
-      <div className="absolute inset-0 -z-10 bg-dot-grid opacity-60" aria-hidden="true" />
-      <div className="absolute -right-48 -top-48 -z-10 size-[36rem] rounded-full bg-brand-50 blur-3xl" aria-hidden="true" />
+      <div className="absolute -left-40 top-20 -z-10 size-[30rem] rounded-full bg-brand-100/70 blur-3xl" aria-hidden="true" />
 
-      <div className={cn(CONTAINER, 'grid items-center gap-14 pb-28 pt-10 sm:pt-14 lg:grid-cols-2 lg:gap-12 lg:pb-36 lg:pt-16')}>
+      <div className={cn(CONTAINER, 'grid items-center gap-12 pb-32 pt-8 sm:pt-12 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-40')}>
         <Reveal>
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-4 py-1.5 text-sm font-semibold text-brand-800 shadow-sm backdrop-blur">
-            <ShieldCheck className="size-4" aria-hidden="true" />
-            Trusted care, booked in minutes
-          </span>
+          <p className="flex items-center gap-2 text-sm font-semibold text-muted">
+            <span className="size-2 rounded-full bg-brand-500" aria-hidden="true" />
+            Better care. Brighter tomorrows.
+          </p>
 
-          <h1 id="hero-title" className="mt-6 text-[2rem] font-extrabold leading-[1.15] tracking-tight sm:text-5xl lg:text-[3.5rem]">
-            Healthcare that fits{' '}
-            <span className="relative inline-block text-brand-600">
-              your day
-              <svg
-                viewBox="0 0 200 12"
-                preserveAspectRatio="none"
-                className="absolute -bottom-1.5 left-0 h-3 w-full text-brand-200"
-                aria-hidden="true"
-              >
-                <path d="M2 8c50-6 110-7 196-2" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-              </svg>
-            </span>
+          <h1
+            id="hero-title"
+            className="mt-5 text-[2.75rem] font-extrabold leading-[0.98] sm:text-7xl lg:text-[5.5rem]"
+          >
+            Healthcare
+            <br />
+            <span className="text-brand-500">Made</span> Human
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg text-muted">
-            Choose a trusted specialist, pick a free time slot and get confirmed online. No phone queues, no crowded
-            waiting rooms.
+          <p className="mt-6 max-w-lg text-lg text-muted">
+            Trusted specialists, real free time slots and a calm booking experience, so you can focus on feeling
+            better.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link to="/patient/book" className={buttonClasses({ className: 'group shadow-lg shadow-brand-600/25' })}>
-              <CalendarCheck className="size-5" aria-hidden="true" />
-              Book appointment
-              <ArrowRight className="size-4 transition-transform duration-150 motion-safe:group-hover:translate-x-1" aria-hidden="true" />
+            <Link to="/patient/book" className={buttonClasses({ size: 'lg' })}>
+              Book an Appointment
+              <ArrowRight className={ARROW_CLASSES} aria-hidden="true" />
             </Link>
-            <Link to="/doctors" className={buttonClasses({ variant: 'secondary' })}>
-              <Search className="size-5" aria-hidden="true" />
-              Find a doctor
-            </Link>
+            <button
+              type="button"
+              onClick={() => setVideoOpen(true)}
+              className={buttonClasses({ variant: 'secondary', size: 'lg', className: 'pl-2' })}
+            >
+              <span className={cn(ICON_CIRCLE, 'size-9')}>
+                <Play className="size-4 fill-current" aria-hidden="true" />
+              </span>
+              Watch our video
+            </button>
           </div>
 
-          <dl className="mt-10 grid grid-cols-1 gap-5 min-[420px]:grid-cols-3 sm:max-w-xl">
-            <TrustStat icon={UserRoundCheck} value={doctorCount ?? '-'} label="Doctors" />
-            <TrustStat icon={Hospital} value={departmentCount ?? '-'} label="Departments" />
-            <TrustStat icon={Smile} value="5k+" label="Happy patients" />
-          </dl>
+          <div className="mt-8 flex items-center gap-4">
+            <div className="flex -space-x-3" aria-hidden="true">
+              {PATIENT_AVATARS.map((initials) => (
+                <span
+                  key={initials}
+                  className="flex size-11 items-center justify-center rounded-full border-2 border-white bg-brand-200 text-sm font-bold text-brand-900"
+                >
+                  {initials}
+                </span>
+              ))}
+            </div>
+            <p className="text-muted">
+              <span className="block text-xl font-extrabold text-ink">20k+</span>
+              Happy patients
+            </p>
+          </div>
+
+          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-4 sm:max-w-lg">
+            {TRUST_ITEMS.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-3">
+                <span className={cn(ICON_CIRCLE, 'size-10')}>
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="text-sm font-semibold text-ink">{label}</span>
+              </li>
+            ))}
+          </ul>
         </Reveal>
 
-        <Reveal delay={150}>
-          <HeroVisual nextSlot={nextSlot} />
+        <Reveal delay={150} className="relative">
+          <div className="relative mx-auto max-w-xl lg:max-w-none">
+            <SmartImage
+              src="images/hero-doctor.jpg"
+              alt="Smiling NovaCare medical team in a bright hospital corridor"
+              width={1200}
+              height={1400}
+              eager
+              icon={Stethoscope}
+              placeholderLabel="Add images/hero-doctor.jpg"
+              className="aspect-[5/6] w-full overflow-hidden rounded-[48px] rounded-tr-[140px] border border-white shadow-soft sm:aspect-[6/5] lg:aspect-[5/6]"
+            />
+
+            {/* Desktop: floating cards over the image */}
+            <div className="hidden lg:block">
+              <CompassionCard className="absolute -left-10 top-12 motion-safe:animate-float" />
+              <NextAppointmentCard next={nextAppointment} className="absolute -right-6 top-1/3 motion-safe:animate-float-slow" />
+              <ReviewCard className="absolute -left-12 bottom-24 motion-safe:animate-float-slow" />
+              <StatsCard className="absolute -bottom-8 right-10 w-56 motion-safe:animate-float" />
+            </div>
+
+            <div className="absolute -bottom-24 left-6 hidden lg:block" aria-hidden="true">
+              <HandNote>A healthier tomorrow, together</HandNote>
+            </div>
+          </div>
+
+          {/* Phones and tablets: two cards below the image, nothing overlaps */}
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:hidden">
+            <NextAppointmentCard next={nextAppointment} className="w-full" />
+            <StatsCard />
+          </div>
         </Reveal>
       </div>
+
+      <VideoDialog open={videoOpen} onClose={() => setVideoOpen(false)} />
     </section>
   )
 }

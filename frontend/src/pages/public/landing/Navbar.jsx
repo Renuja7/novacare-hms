@@ -1,8 +1,10 @@
-import { CalendarCheck, LayoutDashboard, LogIn, Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowRight, LayoutDashboard, Menu, Search, X } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { buttonClasses } from '../../../components/buttonClasses'
+import Button from '../../../components/Button'
+import { ARROW_CLASSES, buttonClasses } from '../../../components/buttonClasses'
 import Logo from '../../../components/Logo'
+import Modal from '../../../components/Modal'
 import { useActiveSection } from '../../../hooks/useActiveSection'
 import { useAuth } from '../../../hooks/useAuth'
 import { useScrolled } from '../../../hooks/useScrolled'
@@ -13,9 +15,48 @@ import { CONTAINER, SECTIONS } from './layout'
 
 const SECTION_IDS = SECTIONS.map((section) => section.id)
 
+/** Search dialog: finds doctors by name or specialization. */
+function SearchDialog({ open, onClose }) {
+  const navigate = useNavigate()
+  const inputId = useId()
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const query = new FormData(event.currentTarget).get('q')?.toString().trim() ?? ''
+    onClose()
+    navigate({ pathname: '/doctors', search: query ? `?q=${encodeURIComponent(query)}` : '' })
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} title="Search doctors">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <label htmlFor={inputId} className="text-sm font-medium text-ink">
+          Doctor name or specialization
+        </label>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-brand-700" aria-hidden="true" />
+          <input
+            id={inputId}
+            name="q"
+            type="search"
+            autoFocus
+            maxLength={100}
+            placeholder="e.g. Silva or cardiologist"
+            className="min-h-12 w-full rounded-full border border-line bg-white pl-12 pr-4 text-base focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </div>
+        <Button type="submit" fullWidth>
+          Search
+          <ArrowRight className={ARROW_CLASSES} aria-hidden="true" />
+        </Button>
+      </form>
+    </Modal>
+  )
+}
+
 /**
- * Sticky navbar: transparent at the top, white + blur + border after scrolling.
- * Links scroll smoothly to landing sections and highlight the section in view.
+ * Sticky navbar: transparent at the top, white/80 + blur + border after scrolling.
+ * Links scroll smoothly; an emerald dot marks the section in view.
  */
 export default function Navbar() {
   const { user } = useAuth()
@@ -25,6 +66,7 @@ export default function Navbar() {
   const onHome = pathname === '/'
   const activeSection = useActiveSection(SECTION_IDS, onHome)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const goToSection = (event, id) => {
     event.preventDefault()
@@ -38,14 +80,21 @@ export default function Navbar() {
 
   const isActive = (id) => onHome && activeSection === id
 
+  const bookButton = (
+    <Link to="/patient/book" className={buttonClasses()}>
+      Book an Appointment
+      <ArrowRight className={ARROW_CLASSES} aria-hidden="true" />
+    </Link>
+  )
+
   return (
     <header
       className={cn(
         'sticky top-0 z-40 border-b transition-colors duration-200',
-        scrolled || menuOpen ? 'border-line/70 bg-white/80 backdrop-blur-lg' : 'border-transparent bg-transparent',
+        scrolled ? 'border-line bg-white/80 backdrop-blur-lg' : 'border-transparent bg-transparent',
       )}
     >
-      <div className={cn(CONTAINER, 'flex h-18 items-center justify-between gap-4')}>
+      <div className={cn(CONTAINER, 'flex h-20 items-center justify-between gap-4')}>
         <Logo onClick={(event) => (onHome ? goToSection(event, 'home') : undefined)} />
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -57,54 +106,64 @@ export default function Navbar() {
                   onClick={(event) => goToSection(event, id)}
                   aria-current={isActive(id) ? 'true' : undefined}
                   className={cn(
-                    'inline-flex min-h-11 items-center rounded-xl px-4 font-medium transition-colors duration-150',
-                    isActive(id) ? 'bg-brand-50 text-brand-800' : 'text-muted hover:bg-white/80 hover:text-ink',
+                    'relative inline-flex min-h-11 items-center px-4 font-medium transition-colors duration-200',
+                    isActive(id) ? 'text-brand-900' : 'text-muted hover:text-ink',
                   )}
                 >
                   {label}
+                  <span
+                    className={cn(
+                      'absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-brand-500 transition-opacity duration-200',
+                      isActive(id) ? 'opacity-100' : 'opacity-0',
+                    )}
+                    aria-hidden="true"
+                  />
                 </a>
               </li>
             ))}
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          {user ? (
-            <Link to={dashboardPathFor(user.role)} className={buttonClasses()}>
-              <LayoutDashboard className="size-5" aria-hidden="true" />
-              My dashboard
-            </Link>
-          ) : (
-            <>
-              <Link to="/login" className={buttonClasses({ variant: 'ghost' })}>
-                Log in
+        <div className="flex items-center gap-1 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search doctors"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-white/70 text-ink transition-colors duration-200 hover:border-brand-200 hover:bg-brand-50"
+          >
+            <Search className="size-5" aria-hidden="true" />
+          </button>
+          <div className="hidden items-center gap-2 lg:flex">
+            {user ? (
+              <Link to={dashboardPathFor(user.role)} className={buttonClasses()}>
+                <LayoutDashboard className="size-5" aria-hidden="true" />
+                My dashboard
               </Link>
-              <Link to="/patient/book" className={buttonClasses({ className: 'shadow-md shadow-brand-600/20' })}>
-                Book appointment
-              </Link>
-            </>
-          )}
+            ) : (
+              <>
+                <Link to="/login" className="inline-flex min-h-11 items-center px-3 font-semibold text-ink hover:text-brand-700">
+                  Log in
+                </Link>
+                {bookButton}
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            className="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-brand-50 lg:hidden"
+          >
+            <Menu className="size-6" aria-hidden="true" />
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          className="inline-flex size-11 items-center justify-center rounded-xl text-ink hover:bg-brand-50 lg:hidden"
-        >
-          <Menu className="size-6" aria-hidden="true" />
-        </button>
       </div>
 
+      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
       {menuOpen && (
-        <MobileMenu
-          user={user}
-          isActive={isActive}
-          onNavigate={goToSection}
-          onClose={() => setMenuOpen(false)}
-        />
+        <MobileMenu user={user} isActive={isActive} onNavigate={goToSection} onClose={() => setMenuOpen(false)} />
       )}
     </header>
   )
@@ -129,21 +188,22 @@ function MobileMenu({ user, isActive, onNavigate, onClose }) {
       <div className="absolute inset-0 bg-ink/30 motion-safe:animate-fade-in" aria-hidden="true" onClick={onClose} />
       <div
         id="mobile-menu"
-        className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-white shadow-xl motion-safe:animate-slide-in-right"
+        className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-surface shadow-xl motion-safe:animate-slide-in-right"
       >
-        <div className="flex h-18 items-center justify-between border-b border-line/70 px-4">
+        <div className="flex h-20 items-center justify-between border-b border-line px-5">
           <Logo onClick={onClose} />
           <button
             type="button"
             onClick={onClose}
+            autoFocus
             aria-label="Close menu"
-            className="inline-flex size-11 items-center justify-center rounded-xl text-ink hover:bg-brand-50"
+            className="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-brand-50"
           >
             <X className="size-6" aria-hidden="true" />
           </button>
         </div>
 
-        <nav aria-label="Main mobile" className="flex-1 overflow-y-auto px-4 py-4">
+        <nav aria-label="Main mobile" className="flex-1 overflow-y-auto px-5 py-5">
           <ul className="space-y-1">
             {SECTIONS.map(({ id, label }) => (
               <li key={id}>
@@ -151,39 +211,35 @@ function MobileMenu({ user, isActive, onNavigate, onClose }) {
                   href={`#${id}`}
                   onClick={(event) => onNavigate(event, id)}
                   className={cn(
-                    'flex min-h-14 items-center rounded-2xl px-4 text-lg font-semibold',
-                    isActive(id) ? 'bg-brand-50 text-brand-800' : 'text-ink hover:bg-surface',
+                    'flex min-h-14 items-center justify-between rounded-2xl px-4 text-lg font-semibold',
+                    isActive(id) ? 'bg-brand-100 text-brand-900' : 'text-ink hover:bg-white',
                   )}
                 >
                   {label}
+                  {isActive(id) && <span className="size-2 rounded-full bg-brand-500" aria-hidden="true" />}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
 
-        <div className="space-y-3 border-t border-line/70 p-4">
+        <div className="space-y-3 border-t border-line p-5">
           {user ? (
-            <Link to={dashboardPathFor(user.role)} onClick={onClose} className={buttonClasses({ fullWidth: true })}>
+            <Link to={dashboardPathFor(user.role)} onClick={onClose} className={buttonClasses({ size: 'lg', fullWidth: true })}>
               <LayoutDashboard className="size-5" aria-hidden="true" />
               My dashboard
             </Link>
           ) : (
             <>
-              <Link
-                to="/patient/book"
-                onClick={onClose}
-                className={buttonClasses({ fullWidth: true, className: 'min-h-12' })}
-              >
-                <CalendarCheck className="size-5" aria-hidden="true" />
-                Book appointment
+              <Link to="/patient/book" onClick={onClose} className={buttonClasses({ size: 'lg', fullWidth: true })}>
+                Book an Appointment
+                <ArrowRight className={ARROW_CLASSES} aria-hidden="true" />
               </Link>
               <Link
                 to="/login"
                 onClick={onClose}
-                className={buttonClasses({ variant: 'secondary', fullWidth: true, className: 'min-h-12' })}
+                className={buttonClasses({ variant: 'secondary', size: 'lg', fullWidth: true })}
               >
-                <LogIn className="size-5" aria-hidden="true" />
                 Log in
               </Link>
             </>

@@ -2,48 +2,51 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getDoctorSlots, getPublicDepartments, getPublicDoctors } from '../../api'
 import { useAsync } from '../../hooks/useAsync'
-import { todayIso } from '../../utils/date'
+import { toIsoDate } from '../../utils/date'
 import { scrollToSection } from '../../utils/scroll'
+import BookingBand from './landing/BookingBand'
 import Contact from './landing/Contact'
-import CtaBand from './landing/CtaBand'
-import Departments from './landing/Departments'
-import FeaturedDoctors from './landing/FeaturedDoctors'
+import Doctors from './landing/Doctors'
+import Emergency from './landing/Emergency'
+import Facilities from './landing/Facilities'
 import Hero from './landing/Hero'
-import HowItWorks from './landing/HowItWorks'
-import QuickSearch from './landing/QuickSearch'
+import QuickBooking from './landing/QuickBooking'
+import Services from './landing/Services'
 import Testimonials from './landing/Testimonials'
-import WhyUs from './landing/WhyUs'
 
-const FEATURED_DOCTORS = 6
+const SEARCH_DAYS = 7
 
-/** First free slot today for each doctor: { [doctorId]: "10:20" | null } */
-async function loadTodayAvailability(doctorIds) {
-  const today = todayIso()
-  const entries = await Promise.all(
-    doctorIds.map((id) =>
-      getDoctorSlots(id, today)
-        .then((result) => [id, result.slots[0] ?? null])
-        .catch(() => [id, null]),
-    ),
-  )
-  return Object.fromEntries(entries)
+/**
+ * The earliest free slot among the first doctors, today or in the next days.
+ * Used by the hero's "Your next appointment" card.
+ */
+async function findNextAppointment(doctors) {
+  for (let offset = 0; offset < SEARCH_DAYS; offset++) {
+    const day = new Date()
+    day.setDate(day.getDate() + offset)
+    const date = toIsoDate(day)
+    const results = await Promise.all(
+      doctors.map((doctor) =>
+        getDoctorSlots(doctor.id, date)
+          .then((result) => ({ doctor, time: result.slots[0] }))
+          .catch(() => ({ doctor, time: undefined })),
+      ),
+    )
+    const first = results.filter((result) => result.time).sort((a, b) => a.time.localeCompare(b.time))[0]
+    if (first) return { doctor: first.doctor, date, time: first.time }
+  }
+  return null
 }
 
 export default function HomePage() {
   const { hash } = useLocation()
   const departments = useAsync(() => getPublicDepartments({ size: 20 }), [])
-  const doctors = useAsync(() => getPublicDoctors({ size: FEATURED_DOCTORS }), [])
-
-  const doctorIds = doctors.data?.content.map((doctor) => doctor.id) ?? []
-  const availability = useAsync(
-    () => (doctorIds.length ? loadTodayAvailability(doctorIds) : Promise.resolve({})),
-    [doctorIds],
+  const featured = useAsync(() => getPublicDoctors({ size: 4 }), [])
+  const featuredIds = featured.data?.content.map((doctor) => doctor.id) ?? null
+  const next = useAsync(
+    () => (featured.data?.content.length ? findNextAppointment(featured.data.content) : Promise.resolve(null)),
+    [featuredIds],
   )
-
-  // Earliest free slot today across the featured doctors, for the hero card
-  const nextSlot = availability.data
-    ? Object.values(availability.data).filter(Boolean).sort()[0] ?? null
-    : null
 
   // Links like /#contact (from other pages) scroll to the section
   useEffect(() => {
@@ -52,30 +55,20 @@ export default function HomePage() {
 
   return (
     <>
-      <Hero
-        doctorCount={doctors.data?.totalElements}
-        departmentCount={departments.data?.totalElements}
-        nextSlot={nextSlot}
-      />
-      <QuickSearch departments={departments.data?.content} />
-      <Departments
+      <Hero nextAppointment={next.data} />
+      <QuickBooking departments={departments.data?.content} />
+      <Services
         departments={departments.data?.content}
         loading={departments.loading}
         error={departments.error}
         onRetry={departments.reload}
       />
-      <FeaturedDoctors
-        doctors={doctors.data?.content}
-        availability={doctors.data ? availability.data : undefined}
-        loading={doctors.loading}
-        error={doctors.error}
-        onRetry={doctors.reload}
-      />
-      <HowItWorks />
-      <WhyUs />
+      <Doctors departments={departments.data?.content} />
+      <BookingBand />
+      <Facilities />
       <Testimonials />
+      <Emergency />
       <Contact />
-      <CtaBand />
     </>
   )
 }

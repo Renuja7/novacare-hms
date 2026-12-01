@@ -6,30 +6,36 @@
  * never raw hex colours.
  */
 @theme {
-  /* Brand: light green */
-  --color-brand-50: #f0fdf4;
-  --color-brand-100: #dcfce7;
-  --color-brand-200: #bbf7d0;
-  --color-brand-300: #86efac;
-  --color-brand-400: #4ade80;
-  --color-brand-500: #22c55e;
-  --color-brand-600: #16a34a;
-  --color-brand-700: #15803d;
-  --color-brand-800: #166534;
-  --color-brand-900: #14532d;
+  /* Brand: deep forest, emerald, sage and mint (contrast notes in PROJECT-SPEC 7.1) */
+  --color-brand-50: #f3f8f5; /* very light mint background */
+  --color-brand-100: #e6f1ea; /* mint tint: chips, section bands, icon circles */
+  --color-brand-200: #cfe3d7; /* soft mint: borders, chart bars */
+  --color-brand-300: #a8c5b5; /* sage: decorative lines only (not for text) */
+  --color-brand-400: #74ae92; /* in-between shade for decoration */
+  --color-brand-500: #3e9c74; /* emerald accent: focus ring, active dot, large text only */
+  --color-brand-600: #2e7d5e; /* in-between shade, AA on white */
+  --color-brand-700: #24684f; /* links, icons, green text on white */
+  --color-brand-800: #1b4535; /* primary button hover */
+  --color-brand-900: #14352a; /* deep forest: primary buttons, dark band */
 
   /* Neutrals */
-  --color-surface: #f8faf9; /* dashboard background behind cards */
-  --color-ink: #0f172a; /* main text */
-  --color-muted: #64748b; /* secondary text */
-  --color-line: #e5e7eb; /* card and input borders */
+  --color-surface: #f7f7f4; /* warm off-white page background */
+  --color-ink: #101814; /* main text */
+  --color-muted: #5f6964; /* secondary text (AA on white, surface and mint bands) */
+  --color-line: #e4e7e4; /* card and input borders */
 
   /* Typography */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Script', cursive;
+
+  /* Very soft card shadow */
+  --shadow-soft: 0 8px 30px rgba(16, 24, 20, 0.06);
+  /* Stronger shadow for elements that float over a section (quick booking bar) */
+  --shadow-lift: 0 20px 50px -20px rgba(16, 24, 20, 0.18);
 
   /* Gentle floating motion for decorative cards (off with prefers-reduced-motion) */
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-float-slow: float 8s ease-in-out infinite;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-float-slow: float 5s ease-in-out infinite;
   --animate-toast-in: toast-in 200ms ease-out;
   --animate-slide-in-right: slide-in-right 250ms ease-out;
   --animate-fade-in: fade-in 200ms ease-out;
@@ -69,7 +75,7 @@
       transform: translateY(0);
     }
     50% {
-      transform: translateY(-8px);
+      transform: translateY(-6px);
     }
   }
 }
@@ -95,6 +101,7 @@
   h3,
   h4 {
     @apply font-bold leading-tight text-ink;
+    letter-spacing: -0.03em;
   }
 
   /* Visible focus ring on every interactive element */
