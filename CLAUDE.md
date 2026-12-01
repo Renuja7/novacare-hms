@@ -17,7 +17,7 @@ If something I ask conflicts with the spec, **tell me before writing code** and 
 
 ## Tech stack (do not change without asking me)
 - **Frontend:** React 19 + Vite, Tailwind CSS v4, React Router, Axios, Recharts
-- **Backend:** Spring Boot 3.5 (Java 21), Spring Security + JWT, Spring Data JPA, Bean Validation, springdoc-openapi (Swagger)
+- **Backend:** Spring Boot 4.0 (Java 21), Spring Security + JWT, Spring Data JPA, Bean Validation, springdoc-openapi (Swagger)
 - **Database:** MySQL 8 with Flyway migrations
 - **Testing:** JUnit 5, Mockito, H2 in-memory database for integration tests (backend); Vitest (frontend, optional)
 - **DevOps:** GitHub Actions CI, GitHub Pages deployment (live demo), GitHub Codespaces (`.devcontainer`)

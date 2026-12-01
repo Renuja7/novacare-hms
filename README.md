@@ -7,7 +7,7 @@ A full-stack Hospital Management System where patients book doctor appointments 
 ## Tech stack
 
 - **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Axios, Recharts
-- **Backend:** Spring Boot 3.5 (Java 21), Spring Security + JWT, Spring Data JPA, Bean Validation, springdoc-openapi
+- **Backend:** Spring Boot 4.0 (Java 21), Spring Security + JWT, Spring Data JPA, Bean Validation, springdoc-openapi
 - **Database:** MySQL 8 with Flyway migrations (H2 for tests and demo mode)
 - **DevOps:** GitHub Actions CI, GitHub Pages (live demo), GitHub Codespaces
 

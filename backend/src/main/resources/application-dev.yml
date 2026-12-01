@@ -1,0 +1,26 @@
+# ============================================================
+# dev profile - local development with MySQL 8
+# Every value can be overridden with an environment variable.
+# The defaults below are for a LOCAL machine only.
+# ============================================================
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/novacare_hms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Colombo}
+    username: ${DB_USERNAME:novacare}
+    password: ${DB_PASSWORD:Novacare@Local1}
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    # Local development only. Never use this value outside your machine.
+    secret: ${JWT_SECRET:ZGV2LW9ubHktbm92YWNhcmUtaG1zLWp3dC1zZWNyZXQta2V5LWNoYW5nZS1tZQ==}
+
+logging:
+  level:
+    com.novacare.hms: DEBUG
+    org.hibernate.SQL: INFO
