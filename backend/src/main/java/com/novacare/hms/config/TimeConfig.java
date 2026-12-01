@@ -6,9 +6,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Single source of "now" for the application, always in the hospital's timezone.
- * Inject {@link Clock} instead of calling {@code LocalDateTime.now()} so that
- * business rules (future dates, 24-hour cancel rule) are consistent and testable.
+ * The hospital works in one timezone (Asia/Colombo), wherever the server runs.
+ * <ul>
+ *   <li>Inject {@link Clock} instead of calling {@code LocalDateTime.now()} so business rules
+ *       (future dates, 24-hour cancel rule) are consistent and testable.</li>
+ *   <li>{@code HmsApplication.main} sets the JVM default timezone to the hospital zone
+ *       before anything starts, so Hibernate timestamps ({@code created_at}) are in
+ *       hospital time even on a UTC server (cloud hosts).</li>
+ * </ul>
  */
 @Configuration
 public class TimeConfig {
