@@ -1,0 +1,33 @@
+# ============================================================
+# NovaCare HMS - consistent line endings on every OS
+# ------------------------------------------------------------
+# The repository always stores LF. Windows-only scripts are
+# checked out with CRLF; everything else uses LF so shell
+# scripts (e.g. mvnw) work in Linux CI and Codespaces.
+# ============================================================
+
+# Default: normalize all text files to LF
+* text=auto eol=lf
+
+# Windows scripts need CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Unix shell scripts must stay LF
+mvnw  text eol=lf
+*.sh  text eol=lf
+
+# Binary files (never modify)
+*.jar  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.pdf  binary
+*.woff  binary
+*.woff2 binary
+*.ttf  binary
+*.eot  binary
