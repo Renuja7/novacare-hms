@@ -47,7 +47,7 @@ function UserBox({ user, onLogout }) {
       </span>
       <div className="hidden min-w-0 sm:block">
         <p className="truncate text-sm font-semibold text-ink">{user.fullName}</p>
-        <p className="text-xs text-muted">{ROLE_LABELS[user.role]}</p>
+        <p className="text-sm text-muted">{ROLE_LABELS[user.role]}</p>
       </div>
       <button
         type="button"
@@ -153,20 +153,21 @@ export default function DashboardLayout() {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white md:hidden"
       >
         <ul className="flex">
-          {bottomItems.map(({ to, label, icon: Icon, end }) => (
+          {bottomItems.map(({ to, label, short, icon: Icon, end }) => (
             <li key={to} className="flex-1">
               <NavLink
                 to={to}
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium',
+                    'flex min-h-16 flex-col items-center justify-center gap-1 text-sm font-medium',
                     isActive ? 'text-brand-700' : 'text-muted',
                   )
                 }
               >
                 <Icon className="size-5" aria-hidden="true" />
-                {label}
+                <span aria-hidden="true">{short ?? label}</span>
+                <span className="sr-only">{label}</span>
               </NavLink>
             </li>
           ))}
@@ -175,7 +176,7 @@ export default function DashboardLayout() {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-medium text-muted"
+                className="flex min-h-16 w-full flex-col items-center justify-center gap-1 text-sm font-medium text-muted"
               >
                 <MoreHorizontal className="size-5" aria-hidden="true" />
                 More

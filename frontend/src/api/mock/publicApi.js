@@ -1,40 +1,9 @@
 import { getDb, nextId, saveDb } from './mockDb'
-import { delay, isEmail, mockError, validationError } from './utils'
-
-/** Same JSON shape as the backend PageResponse. */
-function toPage(items, page, size) {
-  const totalElements = items.length
-  const totalPages = Math.ceil(totalElements / size)
-  return {
-    content: items.slice(page * size, page * size + size),
-    page,
-    size,
-    totalElements,
-    totalPages,
-    last: page >= totalPages - 1,
-  }
-}
-
-/** Same limits as the backend controllers: page >= 0, 1 <= size <= 100. */
-function checkPaging(path, page, size) {
-  const errors = {}
-  if (page < 0) errors.page = 'must be greater than or equal to 0'
-  if (size < 1) errors.size = 'must be greater than or equal to 1'
-  if (size > 100) errors.size = 'must be less than or equal to 100'
-  if (Object.keys(errors).length) throw validationError(path, errors)
-}
+import { bookableDoctors, freeSlots, localIsoDate } from './slotRules'
+import { checkPaging, delay, isEmail, mockError, toLocalDateTime, toPage, validationError } from './utils'
 
 function departmentSummary(department) {
   return { id: department.id, name: department.name }
-}
-
-/** Same rule as the backend: doctor, user account and department must all be active. */
-function bookableDoctors(db) {
-  return db.doctors.filter((doctor) => {
-    const user = db.users.find((candidate) => candidate.id === doctor.userId)
-    const department = db.departments.find((candidate) => candidate.id === doctor.departmentId)
-    return doctor.available && user?.active && department?.active
-  })
 }
 
 /** Public doctor card: no email or phone (privacy), like the backend. */
@@ -97,23 +66,6 @@ export async function getPublicDoctor(id) {
   return { ...toPublicDoctor(db, doctor), schedule }
 }
 
-/** "09:00" -> 540 */
-function toMinutes(time) {
-  const [hours, minutes] = time.split(':').map(Number)
-  return hours * 60 + minutes
-}
-
-/** 540 -> "09:00" */
-function toTime(minutes) {
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-}
-
-function localIsoDate(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-
-const WEEKDAY_CODES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
-
 /**
  * Same rules as the backend SlotService:
  * past date -> 400, leave day -> [], no schedule -> [], slots on boundaries that end
@@ -130,31 +82,8 @@ export async function getDoctorSlots(id, date) {
   if (!doctor) throw mockError(404, `Doctor not found with id ${id}`, path)
 
   const now = new Date()
-  const today = localIsoDate(now)
-  if (date < today) throw mockError(400, 'Date must be today or in the future', path)
-
-  const response = { doctorId: doctor.id, date, slots: [] }
-  if (db.leaves.some((leave) => leave.doctorId === doctor.id && leave.leaveDate === date)) return response
-
-  const [year, month, day] = date.split('-').map(Number)
-  const weekday = WEEKDAY_CODES[new Date(year, month - 1, day).getDay()]
-  const schedule = db.schedules.find((row) => row.doctorId === doctor.id && row.dayOfWeek === weekday)
-  if (!schedule) return response
-
-  const booked = new Set(
-    db.appointments
-      .filter((item) => item.doctorId === doctor.id && item.date === date && item.status !== 'CANCELLED')
-      .map((item) => item.time),
-  )
-  const nowMinutes = now.getHours() * 60 + now.getMinutes()
-  const end = toMinutes(schedule.endTime)
-  for (let start = toMinutes(schedule.startTime); start + schedule.slotMinutes <= end; start += schedule.slotMinutes) {
-    const time = toTime(start)
-    if (booked.has(time)) continue
-    if (date === today && start <= nowMinutes) continue
-    response.slots.push(time)
-  }
-  return response
+  if (date < localIsoDate(now)) throw mockError(400, 'Date must be today or in the future', path)
+  return { doctorId: doctor.id, date, slots: freeSlots(db, doctor.id, date, now) }
 }
 
 /** Same validation as the backend ContactMessageRequest. */
@@ -181,7 +110,7 @@ export async function submitContactMessage(payload) {
     subject: subject.trim(),
     message: message.trim(),
     read: false,
-    createdAt: new Date().toISOString(),
+    createdAt: toLocalDateTime(),
   }
   db.contactMessages.push(saved)
   saveDb()

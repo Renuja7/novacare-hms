@@ -13,27 +13,27 @@ import {
 } from 'lucide-react'
 
 /**
- * Dashboard menu per role. "end: true" means the link is active only on that exact path.
+ * Dashboard menu per role. `short` is the label in the phone bottom bar (fits at 360px). "end: true" means the link is active only on that exact path.
  */
 export const NAVIGATION = {
   PATIENT: [
-    { to: '/patient', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/patient/book', label: 'Book', icon: CalendarPlus },
-    { to: '/patient/appointments', label: 'Appointments', icon: CalendarDays },
-    { to: '/patient/history', label: 'History', icon: FileText },
-    { to: '/patient/profile', label: 'Profile', icon: UserRound },
+    { to: '/patient', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
+    { to: '/patient/book', label: 'Book', short: 'Book', icon: CalendarPlus },
+    { to: '/patient/appointments', label: 'Appointments', short: 'Visits', icon: CalendarDays },
+    { to: '/patient/history', label: 'History', short: 'History', icon: FileText },
+    { to: '/patient/profile', label: 'Profile', short: 'Profile', icon: UserRound },
   ],
   DOCTOR: [
-    { to: '/doctor', label: 'Today', icon: LayoutDashboard, end: true },
-    { to: '/doctor/appointments', label: 'Appointments', icon: ClipboardList },
-    { to: '/doctor/schedule', label: 'Schedule', icon: CalendarClock },
+    { to: '/doctor', label: 'Today', short: 'Today', icon: LayoutDashboard, end: true },
+    { to: '/doctor/appointments', label: 'Appointments', short: 'Visits', icon: ClipboardList },
+    { to: '/doctor/schedule', label: 'Schedule', short: 'Schedule', icon: CalendarClock },
   ],
   ADMIN: [
-    { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/admin/appointments', label: 'Appointments', icon: CalendarDays },
-    { to: '/admin/doctors', label: 'Doctors', icon: Stethoscope },
-    { to: '/admin/departments', label: 'Departments', icon: Hospital },
-    { to: '/admin/patients', label: 'Patients', icon: Users },
-    { to: '/admin/messages', label: 'Messages', icon: Mail },
+    { to: '/admin', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
+    { to: '/admin/appointments', label: 'Appointments', short: 'Bookings', icon: CalendarDays },
+    { to: '/admin/doctors', label: 'Doctors', short: 'Doctors', icon: Stethoscope },
+    { to: '/admin/departments', label: 'Departments', short: 'Depts', icon: Hospital },
+    { to: '/admin/patients', label: 'Patients', short: 'Patients', icon: Users },
+    { to: '/admin/messages', label: 'Messages', short: 'Messages', icon: Mail },
   ],
 }

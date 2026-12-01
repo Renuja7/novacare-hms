@@ -5,7 +5,7 @@
  * The passwords below are the PUBLIC demo accounts from the README. They are not
  * secrets. When the database is built, passwords are replaced by hashes.
  */
-export const SEED_VERSION = 1
+export const SEED_VERSION = 3
 
 export const DEMO_ACCOUNTS = [
   { role: 'ADMIN', email: 'admin@novacare.dev', password: 'Admin@123' },
@@ -141,6 +141,24 @@ export function createSeed() {
     patientProfiles.push({ id: patientProfiles.length + 1, userId: user.id })
   }
 
+  const { appointments, history } = createSampleAppointments(users, doctors, departments)
+  const anne = doctors.find((doctor) => doctor.userId === users.find((user) => user.email === 'anne.fernando@novacare.dev').id)
+  const leaves = [
+    { id: 1, doctorId: anne.id, leaveDate: isoDay(10), reason: 'Medical conference', createdAt: localDateTime(-1) },
+  ]
+  const contactMessages = [
+    {
+      id: 1, name: 'Kasun Rajapaksha', email: 'kasun@example.com', subject: 'Parking for patients',
+      message: 'Hello, is there free parking for patients near the main entrance? Thank you.',
+      read: false, createdAt: localDateTime(-1),
+    },
+    {
+      id: 2, name: 'Dilini Herath', email: 'dilini@example.com', subject: 'Medical report copy',
+      message: 'Can I get a printed copy of my last lab report from the front desk?',
+      read: true, createdAt: localDateTime(-4),
+    },
+  ]
+
   return {
     version: SEED_VERSION,
     departments,
@@ -148,20 +166,108 @@ export function createSeed() {
     patientProfiles,
     doctors,
     schedules,
-    leaves: [],
-    appointments: [],
-    history: [],
-    contactMessages: [],
+    leaves,
+    appointments,
+    history,
+    contactMessages,
     nextIds: {
       departments: departments.length + 1,
       users: userId,
       patientProfiles: patientProfiles.length + 1,
       doctors: doctorId,
       schedules: scheduleId,
-      leaves: 1,
-      appointments: 1,
-      history: 1,
-      contactMessages: 1,
+      leaves: leaves.length + 1,
+      appointments: appointments.length + 1,
+      history: history.length + 1,
+      contactMessages: contactMessages.length + 1,
     },
   }
+}
+
+function isoDay(offset) {
+  const day = new Date()
+  day.setDate(day.getDate() + offset)
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+}
+
+function localDateTime(offsetDays = 0) {
+  const day = new Date()
+  day.setDate(day.getDate() + offsetDays)
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${isoDay(offsetDays)}T${pad(day.getHours())}:${pad(day.getMinutes())}:${pad(day.getSeconds())}`
+}
+
+/**
+ * Sample appointments relative to the day the demo data is created, so dashboards
+ * are never empty. Times are real slots of the doctors' schedules
+ * (Dr. Kamal Silva works every day 09:00-13:00 in 20-minute slots).
+ */
+function createSampleAppointments(users, doctors, departments) {
+  const userId = (email) => users.find((user) => user.email === email).id
+  const doctorByEmail = (email) => doctors.find((doctor) => doctor.userId === userId(email))
+  const departmentId = (name) => departments.find((department) => department.name === name).id
+
+  const admin = userId('admin@novacare.dev')
+  const nimal = userId('patient@novacare.dev')
+  const saman = userId('saman.kumara@novacare.dev')
+  const tharushi = userId('tharushi.silva@novacare.dev')
+  const kamal = doctorByEmail('doctor@novacare.dev')
+  const anne = doctorByEmail('anne.fernando@novacare.dev')
+
+  const appointments = []
+  const history = []
+  const add = ({ patientId, doctor, department, offset, time, status, reason, cancelReason, cancelledBy, steps }) => {
+    const id = appointments.length + 1
+    const createdAt = localDateTime(Math.min(offset, 0) - 2)
+    appointments.push({
+      id,
+      patientId,
+      doctorId: doctor?.id ?? null,
+      departmentId: doctor ? doctor.departmentId : departmentId(department),
+      date: isoDay(offset),
+      time,
+      status,
+      fee: doctor ? doctor.consultationFee : null,
+      reason: reason ?? null,
+      cancelReason: cancelReason ?? null,
+      cancelledBy: cancelledBy ?? null,
+      assignedBy: null,
+      createdAt,
+      updatedAt: createdAt,
+    })
+    steps.forEach(([oldStatus, newStatus, changedBy, note]) => {
+      history.push({ id: history.length + 1, appointmentId: id, oldStatus, newStatus, changedBy, note, changedAt: createdAt })
+    })
+  }
+
+  // Demo patient: one of each status
+  add({ patientId: nimal, doctor: kamal, offset: 2, time: '09:40', status: 'ASSIGNED',
+    reason: 'Chest pain when climbing stairs',
+    steps: [[null, 'ASSIGNED', nimal, 'Booked by patient']] })
+  add({ patientId: nimal, department: 'Neurology', offset: 3, time: '10:00', status: 'PENDING',
+    reason: 'Frequent headaches',
+    steps: [[null, 'PENDING', nimal, 'Booked by patient']] })
+  add({ patientId: nimal, doctor: kamal, offset: -7, time: '10:00', status: 'COMPLETED',
+    reason: 'Blood pressure check',
+    steps: [[null, 'ASSIGNED', nimal, 'Booked by patient'], ['ASSIGNED', 'CONFIRMED', kamal.userId, 'Confirmed by doctor'],
+      ['CONFIRMED', 'COMPLETED', kamal.userId, 'Completed by doctor']] })
+  add({ patientId: nimal, doctor: anne, offset: -3, time: '14:00', status: 'CANCELLED',
+    reason: 'Follow-up visit', cancelReason: 'Patient asked to move the visit', cancelledBy: admin,
+    steps: [[null, 'ASSIGNED', nimal, 'Booked by patient'],
+      ['ASSIGNED', 'CANCELLED', admin, 'Cancelled by admin: Patient asked to move the visit']] })
+
+  // Demo doctor: appointments today (for the doctor dashboard)
+  add({ patientId: saman, doctor: kamal, offset: 0, time: '11:00', status: 'CONFIRMED',
+    reason: 'Palpitations at night',
+    steps: [[null, 'ASSIGNED', saman, 'Booked by patient'], ['ASSIGNED', 'CONFIRMED', kamal.userId, 'Confirmed by doctor']] })
+  add({ patientId: tharushi, doctor: kamal, offset: 0, time: '12:00', status: 'ASSIGNED',
+    reason: 'Routine heart check-up',
+    steps: [[null, 'ASSIGNED', tharushi, 'Booked by patient']] })
+
+  // Admin: a department-only request waiting for a doctor
+  add({ patientId: saman, department: 'General Medicine', offset: 1, time: '10:00', status: 'PENDING',
+    reason: 'Fever and sore throat for three days',
+    steps: [[null, 'PENDING', saman, 'Booked by patient']] })
+
+  return { appointments, history }
 }
