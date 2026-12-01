@@ -9,12 +9,18 @@ import { createPortal } from 'react-dom'
 export default function Modal({ open, onClose, title, children, footer }) {
   const titleId = useId()
   const panelRef = useRef(null)
+  // Latest onClose without re-running the effect (a new function each render would
+  // otherwise move focus back to the panel while the user is typing)
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return undefined
     const previouslyFocused = document.activeElement
     const handleKey = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current()
     }
     document.addEventListener('keydown', handleKey)
     document.body.style.overflow = 'hidden'
@@ -24,7 +30,7 @@ export default function Modal({ open, onClose, title, children, footer }) {
       document.body.style.overflow = ''
       previouslyFocused?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 

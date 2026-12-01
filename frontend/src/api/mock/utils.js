@@ -62,6 +62,46 @@ export function requireUser(db, path) {
   return user
 }
 
+/** Same as the backend URL rules: 403 when the logged-in user has another role. */
+export function requireRole(db, path, role) {
+  const user = requireUser(db, path)
+  if (user.role !== role) {
+    throw mockError(403, 'You do not have permission to perform this action', path)
+  }
+  return user
+}
+
+/** Same JSON shape as the backend PageResponse. */
+export function toPage(items, page, size) {
+  const totalElements = items.length
+  const totalPages = Math.ceil(totalElements / size)
+  return {
+    content: items.slice(page * size, page * size + size),
+    page,
+    size,
+    totalElements,
+    totalPages,
+    last: page >= totalPages - 1,
+  }
+}
+
+/** Same limits as the backend controllers: page >= 0, 1 <= size <= 100. */
+export function checkPaging(path, page, size) {
+  const errors = {}
+  if (page < 0) errors.page = 'must be greater than or equal to 0'
+  if (size < 1) errors.size = 'must be greater than or equal to 1'
+  if (size > 100) errors.size = 'must be less than or equal to 100'
+  if (Object.keys(errors).length) throw validationError(path, errors)
+}
+
+/** Date -> "2026-12-01T10:15:30" (local time, like the backend LocalDateTime JSON). */
+export function toLocalDateTime(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
+    date.getMinutes(),
+  )}:${pad(date.getSeconds())}`
+}
+
 /** Public view of a user (never includes the password hash). */
 export function toUserResponse(user) {
   return { id: user.id, fullName: user.fullName, email: user.email, phone: user.phone ?? null, role: user.role }
