@@ -8,8 +8,7 @@ import com.novacare.hms.user.UserRepository;
 import org.springframework.boot.test.context.TestComponent;
 
 /**
- * Test helper: creates a user with the given role and returns an
- * "Authorization" header value with a valid JWT for that user.
+ * Test helper: creates users and returns "Authorization" header values with a valid JWT.
  * Use with {@code @Import(TestAuth.class)}.
  */
 @TestComponent
@@ -23,9 +22,16 @@ public class TestAuth {
         this.jwtService = jwtService;
     }
 
-    public String bearerFor(Role role) {
+    public User createUser(Role role) {
         String email = role.name().toLowerCase() + "-" + System.nanoTime() + "@test.dev";
-        User user = userRepository.save(new User("Test " + role, email, "not-used", null, role));
+        return userRepository.save(new User("Test " + role, email, "not-used", null, role));
+    }
+
+    public String bearerFor(Role role) {
+        return bearerFor(createUser(role));
+    }
+
+    public String bearerFor(User user) {
         return "Bearer " + jwtService.generateToken(UserPrincipal.from(user));
     }
 }

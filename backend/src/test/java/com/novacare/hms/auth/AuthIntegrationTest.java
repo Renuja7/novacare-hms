@@ -250,16 +250,20 @@ class AuthIntegrationTest {
 
     @Test
     void eachRolePassesSecurityForItsOwnArea() throws Exception {
-        // No controllers exist yet, so passing security means 404 (not 401/403)
+        // Passing security means the request reaches the controller layer: anything but 401/403
         mockMvc.perform(get("/api/v1/patient/appointments")
                         .header(HttpHeaders.AUTHORIZATION, bearer(register("p@example.com"))))
-                .andExpect(status().isNotFound());
+                .andExpect(AuthIntegrationTest::notBlockedBySecurity);
         mockMvc.perform(get("/api/v1/doctor/appointments")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenForNewUser("d@example.com", Role.DOCTOR))))
-                .andExpect(status().isNotFound());
+                .andExpect(AuthIntegrationTest::notBlockedBySecurity);
         mockMvc.perform(get("/api/v1/admin/appointments")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenForNewUser("a@example.com", Role.ADMIN))))
-                .andExpect(status().isNotFound());
+                .andExpect(AuthIntegrationTest::notBlockedBySecurity);
+    }
+
+    private static void notBlockedBySecurity(org.springframework.test.web.servlet.MvcResult result) {
+        org.assertj.core.api.Assertions.assertThat(result.getResponse().getStatus()).isNotIn(401, 403);
     }
 
     @Test
