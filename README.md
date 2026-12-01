@@ -11,6 +11,19 @@ A full-stack Hospital Management System where patients book doctor appointments 
 - **Database:** MySQL 8 with Flyway migrations (H2 for tests and demo mode)
 - **DevOps:** GitHub Actions CI, GitHub Pages (live demo), GitHub Codespaces
 
+## Image credits
+
+Photos on the landing page are openly licensed images found with [Openverse](https://openverse.org)
+(CC0 and Creative Commons licenses that allow commercial use and modification). Each file with its title,
+creator, license and source is listed in [frontend/public/images/CREDITS.md](frontend/public/images/CREDITS.md).
+
+To download them again (no API key needed):
+
+```bash
+cd frontend
+npm run images:download
+```
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
