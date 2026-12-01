@@ -1,0 +1,52 @@
+// NovaCare HMS - GitHub Codespaces ("run in the browser", no local setup)
+// - Java 21 + Node 24 only. No Docker features, no database container:
+//   the backend runs with the "demo" profile (H2 in-memory + seed data).
+// - Start it with two terminals:
+//     cd backend  && ./mvnw spring-boot:run
+//     cd frontend && npm run dev
+//   then open the "Frontend (Vite)" port from the Ports tab.
+{
+  "name": "NovaCare HMS",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "jdkDistro": "tem",
+      "installMaven": "false" // the project uses the Maven wrapper (./mvnw)
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    }
+  },
+
+  "containerEnv": {
+    // Backend: H2 in-memory database + demo accounts, no MySQL needed
+    "SPRING_PROFILES_ACTIVE": "demo",
+    // Frontend: use the real Spring Boot API through the Vite proxy (/api -> port 8080)
+    "VITE_DEMO_MODE": "false",
+    "VITE_API_BASE_URL": "/api/v1"
+  },
+
+  "forwardPorts": [5173, 8080],
+  "portsAttributes": {
+    "5173": { "label": "Frontend (Vite)", "onAutoForward": "openBrowser" },
+    "8080": { "label": "Backend API (Swagger)", "onAutoForward": "notify" }
+  },
+
+  "postCreateCommand": "cd frontend && npm install",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack",
+        "bradlc.vscode-tailwindcss",
+        "oxc.oxc-vscode"
+      ]
+    },
+    "codespaces": {
+      "openFiles": ["README.md"]
+    }
+  }
+}

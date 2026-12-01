@@ -26,12 +26,13 @@ public class DemoStartupInfo implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         String port = environment.getProperty("local.server.port", environment.getProperty("server.port", "8080"));
-        String base = "http://localhost:" + port;
+        String base = publicUrl(port);
         log.info("""
 
                 ============================================================
                  NovaCare HMS is running with the DEMO profile (no MySQL)
                 ------------------------------------------------------------
+                 Frontend:    {} (after "npm run dev" in frontend/)
                  API docs:    {}/swagger-ui.html
                  Health:      {}/actuator/health
                  H2 console:  {}/h2-console
@@ -41,6 +42,20 @@ public class DemoStartupInfo implements ApplicationRunner {
                    doctor@novacare.dev  / Doctor@123
                    patient@novacare.dev / Patient@123
                  Data is in memory and resets when the app stops.
-                ============================================================""", base, base, base);
+                ============================================================""",
+                publicUrl("5173") + "/novacare-hms/", base, base, base);
+    }
+
+    /**
+     * localhost on a normal machine; the forwarded https URL inside GitHub Codespaces,
+     * where the browser cannot open localhost links.
+     */
+    private String publicUrl(String port) {
+        String codespace = environment.getProperty("CODESPACE_NAME");
+        String domain = environment.getProperty("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN");
+        if (codespace != null && !codespace.isBlank() && domain != null && !domain.isBlank()) {
+            return "https://" + codespace + "-" + port + "." + domain;
+        }
+        return "http://localhost:" + port;
     }
 }
