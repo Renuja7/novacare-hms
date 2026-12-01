@@ -6,6 +6,11 @@ export function formatFee(amount) {
   return `LKR ${FEE_FORMAT.format(Number(amount))}`
 }
 
+/** "Dr. Kamal Silva" -> "Kamal" */
+export function firstName(fullName = '') {
+  return fullName.replace(/^Dr\.?\s+/i, '').split(/\s+/)[0] ?? ''
+}
+
 /** "Dr. Kamal Silva" -> "KS" */
 export function initialsOf(fullName = '') {
   return fullName
