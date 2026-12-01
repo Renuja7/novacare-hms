@@ -1,3 +1,6 @@
+https://renuja7.github.io/novacare-hms/
+
+
 # NovaCare HMS
 
 A full-stack Hospital Management System where patients book doctor appointments online, administrators assign doctors to requests, and doctors manage their daily appointments and prescriptions.
