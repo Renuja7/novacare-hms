@@ -70,7 +70,9 @@ class AppointmentSchemaTest {
         em.persistAndFlush(newAppointment(AppointmentStatus.ASSIGNED));
 
         assertThatThrownBy(() -> em.persistAndFlush(newAppointment(AppointmentStatus.ASSIGNED)))
-                .isInstanceOf(ConstraintViolationException.class);
+                .isInstanceOf(ConstraintViolationException.class)
+                // GlobalExceptionHandler finds the constraint name in this message to return 409
+                .satisfies(ex -> assertThat(ex.getMessage().toLowerCase()).contains("uq_doctor_slot"));
     }
 
     @Test
