@@ -65,7 +65,7 @@ novacare-hms/
 - [x] 0.2 Git repo + GitHub repo `novacare-hms`, `.gitignore`, `LICENSE`, `README.md`
 - [x] 0.3 Backend: Spring Boot 4.0 project from Spring Initializr (Web, Security, JPA, Validation, MySQL, Flyway, Lombok, Actuator, H2) with Maven wrapper
 - [x] 0.4 Frontend: Vite + React + Tailwind v4 + React Router + Axios
-- [ ] 0.5 `database/create-database.sql`, `.env.example` files, `application-dev.yml` reading env variables; backend + frontend start successfully
+- [x] 0.5 `database/create-database.sql`, `.env.example` files, `application-dev.yml` reading env variables; backend + frontend start successfully
 
 ### Phase 1: Core backend
 - [ ] 1.1 Entities + Flyway `V1__init.sql` (all tables, unique index `uq_doctor_slot`, indexes)
