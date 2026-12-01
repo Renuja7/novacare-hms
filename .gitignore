@@ -17,6 +17,7 @@
 docs/PROJECT-SPEC.md
 docs/PROMPTS.md
 docs/ROADMAP-AND-CONVENTIONS.md
+CLAUDE.md
 
 # ---------- Java / Maven (backend) ----------
 target/
