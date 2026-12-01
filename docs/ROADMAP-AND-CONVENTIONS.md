@@ -71,7 +71,7 @@ novacare-hms/
 - [x] 1.1 Entities + Flyway `V1__init.sql` (all tables, unique index `uq_doctor_slot`, indexes)
 - [x] 1.2 Global exception handler + `ApiError`
 - [x] 1.3 JWT auth (register/login/me) + SecurityConfig with role rules
-- [ ] 1.4 Departments CRUD + public endpoints
+- [x] 1.4 Departments CRUD + public endpoints
 - [ ] 1.5 Doctors CRUD (soft delete) + schedules + leave days + free-slot calculation
 - [ ] 1.6 Booking (specific doctor / department only) + all booking rules + fee snapshot
 - [ ] 1.7 Admin assign/reassign + available doctors endpoint
