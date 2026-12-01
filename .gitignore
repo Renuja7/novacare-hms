@@ -13,6 +13,11 @@
 *.p12
 *.jks
 
+# ---------- Private planning docs (kept locally, not published) ----------
+docs/PROJECT-SPEC.md
+docs/PROMPTS.md
+docs/ROADMAP-AND-CONVENTIONS.md
+
 # ---------- Java / Maven (backend) ----------
 target/
 *.class

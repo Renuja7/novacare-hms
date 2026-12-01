@@ -1,6 +1,7 @@
 package com.novacare.hms.department;
 
 import com.novacare.hms.department.dto.DepartmentResponse;
+import com.novacare.hms.department.dto.DepartmentSummary;
 
 public final class DepartmentMapper {
 
@@ -14,5 +15,9 @@ public final class DepartmentMapper {
                 department.getDescription(),
                 department.getIcon(),
                 department.isActive());
+    }
+
+    public static DepartmentSummary toSummary(Department department) {
+        return new DepartmentSummary(department.getId(), department.getName());
     }
 }
