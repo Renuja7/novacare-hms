@@ -193,7 +193,8 @@ Seed data (Flyway or a `DataSeeder` in the `dev`/`demo` profile): 1 admin, 6 dep
 ### Admin
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| GET/POST/PUT/DELETE | `/admin/departments[/{id}]` | ADMIN | Department CRUD (DELETE = deactivate) |
+| GET/POST/PUT/DELETE | `/admin/departments[/{id}]` | ADMIN | Department CRUD (DELETE = deactivate); GET supports `?q=&active=&page=&size=` |
+| PATCH | `/admin/departments/{id}/activate` | ADMIN | Activate a deactivated department again |
 | GET/POST/PUT/DELETE | `/admin/doctors[/{id}]` | ADMIN | Doctor CRUD + user account (DELETE = soft delete) |
 | PUT | `/admin/doctors/{id}/schedule` | ADMIN | Set schedule |
 | GET / POST / DELETE | `/admin/doctors/{id}/leaves[/{leaveId}]` | ADMIN | Doctor leave days |

@@ -272,9 +272,8 @@ class AuthIntegrationTest {
 
     @Test
     void publicEndpointsDoNotNeedToken() throws Exception {
-        // 404 because the controller comes in step 1.4; the point is: not 401
         mockMvc.perform(get("/api/v1/public/departments"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
     }
 
     @Test
