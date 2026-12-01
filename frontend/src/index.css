@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+/*
+ * NovaCare HMS design system (see docs/PROJECT-SPEC.md section 7.1).
+ * Components must use these tokens (bg-brand-600, text-ink, border-line ...),
+ * never raw hex colours.
+ */
+@theme {
+  /* Brand: light green */
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-200: #bbf7d0;
+  --color-brand-300: #86efac;
+  --color-brand-400: #4ade80;
+  --color-brand-500: #22c55e;
+  --color-brand-600: #16a34a;
+  --color-brand-700: #15803d;
+  --color-brand-800: #166534;
+  --color-brand-900: #14532d;
+
+  /* Neutrals */
+  --color-surface: #f8faf9; /* dashboard background behind cards */
+  --color-ink: #0f172a; /* main text */
+  --color-muted: #64748b; /* secondary text */
+  --color-line: #e5e7eb; /* card and input borders */
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-base leading-relaxed text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-bold leading-tight text-ink;
+  }
+
+  /* Visible focus ring on every interactive element */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
