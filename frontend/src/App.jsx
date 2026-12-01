@@ -12,6 +12,7 @@ import DoctorDashboardPage from './pages/doctor/DoctorDashboardPage'
 import PatientDashboardPage from './pages/patient/PatientDashboardPage'
 import DoctorsPage from './pages/public/DoctorsPage'
 import HomePage from './pages/public/HomePage'
+import LegalPage from './pages/public/LegalPage'
 import NotFoundPage from './pages/public/NotFoundPage'
 
 /**
@@ -27,6 +28,7 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route index element={<HomePage />} />
             <Route path="doctors" element={<DoctorsPage />} />
+            <Route path="legal/:page" element={<LegalPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route path="register" element={<RegisterPage />} />
             <Route path="*" element={<NotFoundPage />} />

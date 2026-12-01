@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#22c55e"/>
-      <stop offset="1" stop-color="#15803d"/>
-    </linearGradient>
-  </defs>
-  <rect width="48" height="48" rx="14" fill="url(#g)"/>
-  <path d="M20.5 11h7a1.5 1.5 0 0 1 1.5 1.5V19h6.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H29v6.5a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5V29h-6.5a1.5 1.5 0 0 1-1.5-1.5v-7a1.5 1.5 0 0 1 1.5-1.5H19v-6.5a1.5 1.5 0 0 1 1.5-1.5Z" fill="#ffffff"/>
-  <path d="M12.5 24h7l2-4 3.5 8 2.5-5.5 1.5 1.5h6.5" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="24" r="24" fill="#e6f1ea"/>
+  <path d="M14 33c0-11 7.5-19 21-20-0.5 13.5-8.5 21-19.5 21.5" fill="#24684f"/>
+  <path d="M15.5 33.5c4-5.5 8.5-9.5 14-13" fill="none" stroke="#e6f1ea" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M29.6 26.5h2.8v2.8h2.8v2.8h-2.8v2.8h-2.8v-2.8h-2.8v-2.8h2.8z" fill="#14352a"/>
 </svg>

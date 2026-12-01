@@ -8,7 +8,7 @@ import SectionHeading from '../../../components/SectionHeading'
 import Textarea from '../../../components/Textarea'
 import { useToast } from '../../../hooks/useToast'
 import { cn } from '../../../utils/cn'
-import { CARD, CONTAINER, SECTION_PADDING } from './layout'
+import { CARD, CONTAINER, ICON_CIRCLE, SECTION_PADDING } from './layout'
 
 const EMPTY_FORM = { name: '', email: '', subject: '', message: '' }
 
@@ -64,7 +64,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className={cn('scroll-mt-24 bg-surface', SECTION_PADDING)}>
+    <section id="contact" aria-labelledby="contact-title" className={cn('scroll-mt-24', SECTION_PADDING)}>
       <div className={CONTAINER}>
         <Reveal>
           <SectionHeading
@@ -103,7 +103,7 @@ export default function Contact() {
               <ul className="mt-6 space-y-5">
                 {INFO.map(({ icon: Icon, label, value, href }) => (
                   <li key={label} className="flex gap-4">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+                    <span className={cn(ICON_CIRCLE, 'size-11')}>
                       <Icon className="size-5" aria-hidden="true" />
                     </span>
                     <div>
