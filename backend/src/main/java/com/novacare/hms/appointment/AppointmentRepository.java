@@ -64,6 +64,19 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
                                    @Param("date") LocalDate date,
                                    Pageable pageable);
 
+    /** A doctor's own appointments, optionally filtered by date and status. */
+    @EntityGraph(attributePaths = {"patient", "doctor", "doctor.user", "department"})
+    @Query("""
+            select a from Appointment a
+            where a.doctor.id = :doctorId
+              and (:date is null or a.appointmentDate = :date)
+              and (:status is null or a.status = :status)
+            """)
+    Page<Appointment> findForDoctor(@Param("doctorId") Long doctorId,
+                                    @Param("date") LocalDate date,
+                                    @Param("status") AppointmentStatus status,
+                                    Pageable pageable);
+
     /** A patient's own appointments, optionally filtered by status. Doctor may be null (PENDING). */
     @EntityGraph(attributePaths = {"patient", "doctor", "doctor.user", "department"})
     @Query("""
