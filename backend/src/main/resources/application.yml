@@ -1,0 +1,62 @@
+# ============================================================
+# NovaCare HMS - shared configuration (all profiles)
+# Profile files override these values:
+#   dev  -> local MySQL          (application-dev.yml)
+#   demo -> H2 in-memory + seed  (application-demo.yml)
+#   test -> H2 for tests         (application-test.yml)
+#   prod -> production, env only (application-prod.yml)
+# ============================================================
+
+spring:
+  application:
+    name: novacare-hms
+  profiles:
+    # Used when no profile is given (SPRING_PROFILES_ACTIVE overrides it)
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that entities match it
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Colombo
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    time-zone: Asia/Colombo
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+
+# ---------- Application settings ----------
+app:
+  jwt:
+    # Set per profile; prod reads it only from the JWT_SECRET env variable
+    secret: ${JWT_SECRET:}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+# ---------- API docs (springdoc-openapi) ----------
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+# ---------- Actuator ----------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

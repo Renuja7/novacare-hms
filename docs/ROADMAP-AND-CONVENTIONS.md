@@ -63,8 +63,8 @@ novacare-hms/
 ### Phase 0: Setup
 - [ ] 0.1 Install Java 21, Node 24 LTS, Git, MySQL 8 + Workbench, VS Code + Claude Code
 - [x] 0.2 Git repo + GitHub repo `novacare-hms`, `.gitignore`, `LICENSE`, `README.md`
-- [ ] 0.3 Backend: Spring Boot 3.5 project from Spring Initializr (Web, Security, JPA, Validation, MySQL, Flyway, Lombok, Actuator, H2) with Maven wrapper
-- [ ] 0.4 Frontend: Vite + React + Tailwind v4 + React Router + Axios
+- [x] 0.3 Backend: Spring Boot 4.0 project from Spring Initializr (Web, Security, JPA, Validation, MySQL, Flyway, Lombok, Actuator, H2) with Maven wrapper
+- [x] 0.4 Frontend: Vite + React + Tailwind v4 + React Router + Axios
 - [ ] 0.5 `database/create-database.sql`, `.env.example` files, `application-dev.yml` reading env variables; backend + frontend start successfully
 
 ### Phase 1: Core backend

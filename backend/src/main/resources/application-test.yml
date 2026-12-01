@@ -1,0 +1,21 @@
+# ============================================================
+# test profile - automated tests (JUnit, GitHub Actions CI)
+# H2 in-memory database in MySQL mode, separate from demo.
+# ============================================================
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:novacare_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+
+app:
+  jwt:
+    # Test only
+    secret: dGVzdC1vbmx5LW5vdmFjYXJlLWhtcy1qd3Qtc2VjcmV0LWtleS1mb3ItdW5pdC10ZXN0cw==
+    expiration-ms: 3600000
+
+logging:
+  level:
+    root: WARN
+    com.novacare.hms: INFO

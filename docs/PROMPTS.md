@@ -27,7 +27,7 @@ Then tell me how to create the GitHub repo "novacare-hms" and push this first co
 
 ### 0.3 Backend project
 **Oyama karanna (Claude Code ta Spring Initializr ekata yanna ba):**
-`Ctrl + Shift + P` → **Spring Initializr: Create a Maven Project** → Spring Boot **3.5.x** → Java → Group `com.novacare` → Artifact `backend` → Jar → Java **21** → dependencies: Spring Web, Spring Security, Spring Data JPA, Validation, MySQL Driver, Flyway Migration, Lombok, Spring Boot Actuator, H2 Database → save location: `novacare-hms` folder.
+`Ctrl + Shift + P` → **Spring Initializr: Create a Maven Project** → Spring Boot **4.0.x** → Java → Group `com.novacare` → Artifact `backend` → Jar → Java **21** → dependencies: Spring Web, Spring Security, Spring Data JPA, Validation, MySQL Driver, Flyway Migration, Lombok, Spring Boot Actuator, H2 Database → save location: `novacare-hms` folder.
 
 Ita passe:
 ```
