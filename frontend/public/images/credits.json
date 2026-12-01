@@ -1,0 +1,86 @@
+{
+  "hero-doctor.jpg": {
+    "openverseId": "63a01bc9-270c-4f69-a652-0dadf6d2a77c",
+    "title": "Female Doctor",
+    "creator": "Direct Media",
+    "creatorUrl": "https://stocksnap.io/author/145556",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://stocksnap.io/photo/female-doctor-WINC1QDMT4",
+    "provider": "stocksnap",
+    "width": 5792,
+    "height": 8688
+  },
+  "facilities/pharmacy.jpg": {
+    "openverseId": "2f17a6fa-2f8f-4836-ba19-06d77c89618a",
+    "title": "Pills Medicine",
+    "creator": "Freestocks.org",
+    "creatorUrl": "https://stocksnap.io/author/20064",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://stocksnap.io/photo/pills-medicine-S5WGVL18A9",
+    "provider": "stocksnap",
+    "width": 3126,
+    "height": 2084
+  },
+  "facilities/rooms.jpg": {
+    "openverseId": "ba231d2e-b834-4898-b6a0-2f154e708c09",
+    "title": "Hospital Waiting",
+    "creator": "Direct Media",
+    "creatorUrl": "https://stocksnap.io/author/145556",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://stocksnap.io/photo/hospital-waiting-SSDEQHS17S",
+    "provider": "stocksnap",
+    "width": 6082,
+    "height": 4054
+  },
+  "facilities/consultation.jpg": {
+    "openverseId": "a4724431-6805-4b40-a80d-d878491dfedc",
+    "title": "Doctor Patient",
+    "creator": "Direct Media",
+    "creatorUrl": "https://stocksnap.io/author/145556",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://stocksnap.io/photo/doctor-patient-EDI8LWKSBB",
+    "provider": "stocksnap",
+    "width": 6720,
+    "height": 4480
+  },
+  "facilities/medical-team.jpg": {
+    "openverseId": "679f9d68-20b0-42b2-8326-4d6b93f82bda",
+    "title": "Medical Staff",
+    "creator": "Direct Media",
+    "creatorUrl": "https://stocksnap.io/author/145556",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://stocksnap.io/photo/medical-staff-YG98MVAAAF",
+    "provider": "stocksnap",
+    "width": 6043,
+    "height": 4029
+  },
+  "facilities/nursing.jpg": {
+    "openverseId": "2adddba5-a019-43ce-a486-53f2dede44fb",
+    "title": "Caregiver Nurse",
+    "creator": "Direct Media",
+    "creatorUrl": "https://stocksnap.io/author/145556",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://stocksnap.io/photo/caregiver-nurse-PMZZ7WLOAJ",
+    "provider": "stocksnap",
+    "width": 6720,
+    "height": 4480
+  },
+  "facilities/diagnostics.jpg": {
+    "openverseId": "893b3638-0f08-4759-90ac-31f1d3dadba1",
+    "title": "Ear Exam",
+    "creator": "Direct Media",
+    "creatorUrl": "https://stocksnap.io/author/145556",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://stocksnap.io/photo/ear-exam-TJSLVDWIA9",
+    "provider": "stocksnap",
+    "width": 6720,
+    "height": 4480
+  }
+}
