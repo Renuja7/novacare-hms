@@ -1,7 +1,12 @@
 # ============================================================
-# demo profile - run without MySQL (Codespaces, quick tries)
-# H2 in-memory database in MySQL mode; data resets on restart.
-# Seed data is added in a later step (DataSeeder).
+# demo profile - run the backend without MySQL
+# (GitHub Codespaces, quick tries, recruiters).
+#
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+#
+# - H2 in-memory database in MySQL mode: the same Flyway V1 migration runs here
+# - DataSeeder adds the demo accounts, doctors and sample appointments
+# - All data resets when the application stops
 # ============================================================
 
 spring:
@@ -13,6 +18,10 @@ spring:
     console:
       enabled: true
       path: /h2-console
+      settings:
+        # Only reachable from this machine (or the Codespaces port forward), never from other hosts
+        web-allow-others: false
+        trace: false
 
 app:
   jwt:
