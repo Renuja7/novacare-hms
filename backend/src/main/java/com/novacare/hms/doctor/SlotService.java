@@ -84,6 +84,21 @@ public class SlotService {
     }
 
     /**
+     * True when the time is a real working slot of the doctor on that date:
+     * inside the weekday schedule, on a slot boundary, and not on a leave day.
+     * Does not look at bookings (booked slots are a separate 409 check).
+     */
+    @Transactional(readOnly = true)
+    public boolean isWorkingSlot(Long doctorId, LocalDate date, LocalTime time) {
+        if (leaveRepository.existsByDoctorIdAndLeaveDate(doctorId, date)) {
+            return false;
+        }
+        return scheduleRepository.findByDoctorIdAndDayOfWeek(doctorId, WeekDay.from(date.getDayOfWeek()))
+                .map(schedule -> allSlots(schedule).contains(time))
+                .orElse(false);
+    }
+
+    /**
      * Every slot start time of a schedule day. Works in seconds of the day so a
      * late schedule can never wrap around midnight.
      */
