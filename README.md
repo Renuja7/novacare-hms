@@ -11,11 +11,6 @@ A full-stack Hospital Management System where patients book doctor appointments 
 - **Database:** MySQL 8 with Flyway migrations (H2 for tests and demo mode)
 - **DevOps:** GitHub Actions CI, GitHub Pages (live demo), GitHub Codespaces
 
-## Documentation
-
-- [Project specification](docs/PROJECT-SPEC.md)
-- [Roadmap and conventions](docs/ROADMAP-AND-CONVENTIONS.md)
-
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
