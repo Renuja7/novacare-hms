@@ -1,88 +1,141 @@
+import { CircleAlert, LogIn } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { isDemoMode } from '../../api'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
+import PasswordInput from '../../components/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
+import { useToast } from '../../hooks/useToast'
+import { firstName } from '../../utils/format'
 import { dashboardPathFor } from '../../utils/roles'
+import { focusFirstError, validateLogin } from '../../utils/validation'
+import AuthShell from './AuthShell'
+import DemoLoginButtons from './DemoLoginButtons'
 
-/**
- * Basic working login so protected pages can be tested.
- * Step 1.12 adds the final design and the one-click demo login buttons.
- */
+const FIELD_IDS = { email: 'login-email', password: 'login-password' }
+
 export default function LoginPage() {
   const { user, login } = useAuth()
+  const { showToast } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
-  const [error, setError] = useState(null)
+  const [errors, setErrors] = useState({})
+  const [generalError, setGeneralError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [demoRole, setDemoRole] = useState(null)
 
   if (user) {
     return <Navigate to={dashboardPathFor(user.role)} replace />
   }
 
-  const handleChange = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
+  /** After login: back to the page that asked for login, otherwise the role's dashboard. */
+  const finishLogin = (loggedIn) => {
+    showToast({ title: `Welcome back, ${firstName(loggedIn.fullName)}` })
+    const from = location.state?.from
+    const target = from ? `${from.pathname}${from.search ?? ''}` : dashboardPathFor(loggedIn.role)
+    navigate(target, { replace: true })
+  }
+
+  const handleChange = (event) => {
+    const { name, value } = event.target
+    setForm((current) => ({ ...current, [name]: value }))
+    if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }))
+    setGeneralError(null)
+  }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setError(null)
+    const clientErrors = validateLogin(form)
+    setErrors(clientErrors)
+    setGeneralError(null)
+    if (Object.keys(clientErrors).length) {
+      focusFirstError(clientErrors, FIELD_IDS)
+      return
+    }
+
     setSubmitting(true)
     try {
-      const loggedIn = await login(form.email, form.password)
-      const from = location.state?.from?.pathname
-      navigate(from ?? dashboardPathFor(loggedIn.role), { replace: true })
+      finishLogin(await login(form.email.trim(), form.password))
     } catch (apiError) {
-      setError(apiError)
-    } finally {
+      const fieldErrors = apiError.fieldErrors ?? {}
+      setErrors(fieldErrors)
+      if (!Object.keys(fieldErrors).length) setGeneralError(apiError.message)
+      setForm((current) => ({ ...current, password: '' }))
       setSubmitting(false)
     }
   }
 
+  const handleDemoLogin = async (account) => {
+    setDemoRole(account.role)
+    setGeneralError(null)
+    try {
+      finishLogin(await login(account.email, account.password))
+    } catch (apiError) {
+      setGeneralError(apiError.message)
+      setDemoRole(null)
+    }
+  }
+
+  const busy = submitting || demoRole !== null
+
   return (
-    <section className="mx-auto flex max-w-md flex-col px-4 py-12 sm:py-16">
-      <div className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl">Log in</h1>
-        <p className="mt-1 text-muted">Welcome back to NovaCare.</p>
+    <AuthShell title="Welcome back" subtitle="Log in to book and manage your appointments.">
+      {generalError && (
+        <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+          <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+          <p>{generalError}</p>
+        </div>
+      )}
 
-        {error && !Object.keys(error.fieldErrors ?? {}).length && (
-          <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
-            {error.message}
-          </p>
-        )}
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <Input
+          id={FIELD_IDS.email}
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="you@example.com"
+          required
+          value={form.email}
+          onChange={handleChange}
+          error={errors.email}
+          className="[&_input]:min-h-12"
+        />
+        <PasswordInput
+          id={FIELD_IDS.password}
+          label="Password"
+          name="password"
+          autoComplete="current-password"
+          required
+          value={form.password}
+          onChange={handleChange}
+          error={errors.password}
+        />
+        <Button type="submit" loading={submitting} disabled={busy} fullWidth className="min-h-12">
+          {!submitting && <LogIn className="size-5" aria-hidden="true" />}
+          {submitting ? 'Logging in...' : 'Log in'}
+        </Button>
+      </form>
 
-        <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
-          <Input
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={form.email}
-            onChange={handleChange}
-            error={error?.fieldErrors?.email}
-          />
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={form.password}
-            onChange={handleChange}
-            error={error?.fieldErrors?.password}
-          />
-          <Button type="submit" loading={submitting} fullWidth>
-            Log in
-          </Button>
-        </form>
+      <p className="mt-6 text-center text-muted">
+        New to NovaCare?{' '}
+        <Link
+          to="/register"
+          state={location.state}
+          className="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
 
-        <p className="mt-6 text-center text-sm text-muted">
-          New here?{' '}
-          <Link to="/register" className="font-semibold text-brand-700 hover:underline">
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </section>
+      {isDemoMode && (
+        <div className="mt-6">
+          <DemoLoginButtons onLogin={handleDemoLogin} loadingRole={demoRole} disabled={busy} />
+        </div>
+      )}
+    </AuthShell>
   )
 }
