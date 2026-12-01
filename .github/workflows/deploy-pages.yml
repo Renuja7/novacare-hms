@@ -1,0 +1,81 @@
+# ============================================================
+# NovaCare HMS - Live Demo on GitHub Pages
+# https://renuja7.github.io/novacare-hms/
+#
+# GitHub Pages only serves static files, so the React app is built in
+# Demo Mode: a mock API in the browser (seed data + localStorage)
+# replaces the Spring Boot backend.
+#
+# One-time setting: Settings -> Pages -> Source: GitHub Actions
+# ============================================================
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+# Only what the deployment needs: read the code, publish to Pages,
+# and prove to Pages (OIDC token) that this workflow is allowed to deploy
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; never cancel a deployment that already started
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (Demo Mode)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies (exact versions from package-lock.json)
+        run: npm ci
+
+      - name: Build with the in-browser mock API
+        run: npm run build
+        env:
+          VITE_DEMO_MODE: 'true'
+
+      - name: Add 404.html so refreshing a page like /admin/appointments works
+        # GitHub Pages returns 404.html for unknown paths; it is the same React app,
+        # so React Router opens the right page instead of a GitHub error page.
+        run: cp dist/index.html dist/404.html
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: frontend/dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
