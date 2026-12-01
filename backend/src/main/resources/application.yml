@@ -49,6 +49,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operations-sorter: method
+    # Keep the JWT from the Authorize dialog after a page refresh
+    persist-authorization: true
     tags-sorter: alpha
 
 # ---------- Actuator ----------
