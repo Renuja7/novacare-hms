@@ -1,5 +1,6 @@
 package com.novacare.hms.doctor;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,11 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     Page<Doctor> searchBookable(@Param("departmentId") Long departmentId,
                                 @Param("q") String q,
                                 Pageable pageable);
+
+    @EntityGraph(attributePaths = {"user", "department"})
+    @Query("select d from Doctor d where d.department.id = :departmentId and " + BOOKABLE
+            + " order by d.user.fullName")
+    List<Doctor> findBookableByDepartment(@Param("departmentId") Long departmentId);
 
     @EntityGraph(attributePaths = {"user", "department"})
     @Query("select d from Doctor d where d.id = :id and " + BOOKABLE)

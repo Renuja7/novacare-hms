@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -43,6 +44,25 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     /** Number of appointments of a doctor from a date onwards with one of the given statuses. */
     long countByDoctorIdAndAppointmentDateGreaterThanEqualAndStatusIn(Long doctorId, LocalDate fromDate,
                                                                     Collection<AppointmentStatus> statuses);
+
+    /** One appointment with patient, doctor (may be null) and department loaded. */
+    @EntityGraph(attributePaths = {"patient", "doctor", "doctor.user", "department"})
+    Optional<Appointment> findWithDetailsById(Long id);
+
+    /** Admin list. Every filter is optional (null = no filter). PENDING rows have no doctor. */
+    @EntityGraph(attributePaths = {"patient", "doctor", "doctor.user", "department"})
+    @Query("""
+            select a from Appointment a
+            where (:status is null or a.status = :status)
+              and (:departmentId is null or a.department.id = :departmentId)
+              and (:doctorId is null or a.doctor.id = :doctorId)
+              and (:date is null or a.appointmentDate = :date)
+            """)
+    Page<Appointment> findForAdmin(@Param("status") AppointmentStatus status,
+                                   @Param("departmentId") Long departmentId,
+                                   @Param("doctorId") Long doctorId,
+                                   @Param("date") LocalDate date,
+                                   Pageable pageable);
 
     /** A patient's own appointments, optionally filtered by status. Doctor may be null (PENDING). */
     @EntityGraph(attributePaths = {"patient", "doctor", "doctor.user", "department"})
