@@ -14,8 +14,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,6 +44,7 @@ public class AdminDoctorController {
     private final DoctorService doctorService;
     private final DoctorScheduleService scheduleService;
     private final DoctorLeaveService leaveService;
+    private final DoctorAvailabilityService availabilityService;
 
     // ---------- Doctors ----------
 
@@ -53,6 +57,15 @@ public class AdminDoctorController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size) {
         return doctorService.searchAll(q, departmentId, available, page, size);
+    }
+
+    @Operation(summary = "Doctors of a department who are free at a date and time (for assigning)")
+    @GetMapping("/available")
+    public List<DoctorResponse> available(
+            @RequestParam Long departmentId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime time) {
+        return availabilityService.findAvailable(departmentId, date, time);
     }
 
     @Operation(summary = "Get one doctor")
