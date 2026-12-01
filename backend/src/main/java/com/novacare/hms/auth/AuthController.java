@@ -6,6 +6,7 @@ import com.novacare.hms.auth.dto.RegisterRequest;
 import com.novacare.hms.security.UserPrincipal;
 import com.novacare.hms.user.dto.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class AuthController {
     private final AuthService authService;
 
     @Operation(summary = "Register a new patient account and receive a token")
+    @SecurityRequirements
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
@@ -34,6 +36,7 @@ public class AuthController {
     }
 
     @Operation(summary = "Log in with email and password and receive a token")
+    @SecurityRequirements
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
